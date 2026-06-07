@@ -1,0 +1,6 @@
+/*
+ * The current HyperFrames composition is intentionally self-contained.
+ * All production CSS is embedded in index.html so the render has no external
+ * stylesheet dependency. This file is retained to match the deliverable
+ * structure and as the target for any future extracted styles.
+ */

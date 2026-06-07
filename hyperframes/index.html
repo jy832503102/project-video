@@ -1,0 +1,364 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEGO Assembly Arena - CS183 Video</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #050a14; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      color: #eaf3ff;
+      background:
+        radial-gradient(900px 520px at 86% 12%, rgba(59, 139, 255, 0.20), transparent 64%),
+        radial-gradient(760px 460px at 10% 88%, rgba(37, 210, 255, 0.13), transparent 66%),
+        linear-gradient(145deg, #030711 0%, #071426 58%, #040914 100%);
+    }
+
+    .grid {
+      position: absolute;
+      inset: -16%;
+      opacity: 0.20;
+      background-image:
+        linear-gradient(rgba(99, 181, 255, 0.13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 181, 255, 0.13) 1px, transparent 1px);
+      background-size: 58px 58px;
+      transform: perspective(520px) rotateX(58deg) translateY(160px);
+      z-index: 0;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      padding: 54px 76px 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      background: linear-gradient(180deg, rgba(3, 8, 18, 0.18), rgba(3, 8, 18, 0.64));
+    }
+
+    .top {
+      min-height: 124px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 48px;
+    }
+
+    .eyebrow {
+      font-size: 20px;
+      letter-spacing: 2.6px;
+      text-transform: uppercase;
+      color: #8ab8ff;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .headline {
+      max-width: 1280px;
+      font-size: 62px;
+      line-height: 1.02;
+      font-weight: 850;
+      letter-spacing: -1.8px;
+    }
+
+    .headline.big { font-size: 78px; max-width: 1420px; }
+    .headline.small { font-size: 54px; }
+
+    .side-note {
+      width: 470px;
+      font-size: 29px;
+      line-height: 1.24;
+      color: #c9dcff;
+      text-align: right;
+    }
+
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border: 2px solid rgba(96, 178, 255, 0.70);
+      border-radius: 18px;
+      overflow: hidden;
+      background:
+        linear-gradient(150deg, rgba(5, 12, 28, 0.96), rgba(7, 18, 42, 0.96)),
+        repeating-linear-gradient(135deg, rgba(130, 180, 255, 0.07) 0 10px, rgba(130, 180, 255, 0.02) 10px 20px);
+      box-shadow: 0 0 30px rgba(64, 143, 230, 0.22), inset 0 0 62px rgba(73, 131, 205, 0.11);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(96, 178, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(96, 178, 255, 0.08) 1px, transparent 1px);
+      background-size: 44px 44px;
+      opacity: 0.48;
+      z-index: 0;
+    }
+
+    .blank-demo {
+      position: relative;
+      z-index: 1;
+      width: 88%;
+      height: 86%;
+      border: 2px dashed rgba(141, 196, 255, 0.56);
+      border-radius: 16px;
+      background:
+        radial-gradient(620px 360px at 50% 40%, rgba(79, 165, 255, 0.14), transparent 66%),
+        rgba(2, 8, 18, 0.74);
+    }
+
+    .blank-demo::after {
+      content: "";
+      position: absolute;
+      inset: 22px;
+      border-radius: 12px;
+      border: 1px solid rgba(128, 190, 255, 0.18);
+    }
+
+    .manim-video {
+      position: relative;
+      z-index: 1;
+      width: 94%;
+      height: 94%;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #050a14;
+      box-shadow: 0 0 34px rgba(89, 200, 255, 0.24);
+    }
+
+    .manim-hole {
+      position: relative;
+      z-index: 1;
+      width: 1248px;
+      height: 702px;
+      border: 2px solid rgba(141, 196, 255, 0.62);
+      border-radius: 16px;
+      background:
+        radial-gradient(620px 360px at 50% 40%, rgba(79, 165, 255, 0.10), transparent 66%),
+        rgba(2, 8, 18, 0.76);
+      box-shadow: 0 0 26px rgba(89, 200, 255, 0.20), inset 0 0 44px rgba(89, 200, 255, 0.08);
+    }
+
+    .manim-hole::after {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(128, 190, 255, 0.18);
+    }
+
+    .title-card {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      padding-bottom: 20px;
+    }
+
+    .title-main {
+      font-size: 92px;
+      line-height: 1.02;
+      font-weight: 900;
+      letter-spacing: -2px;
+    }
+
+    .title-sub {
+      font-size: 36px;
+      line-height: 1.25;
+      color: #c9dcff;
+      letter-spacing: 0.5px;
+    }
+
+    .reflection-grid {
+      position: relative;
+      z-index: 1;
+      width: 86%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .reflection-card {
+      min-height: 380px;
+      border: 1px solid rgba(122, 171, 255, 0.46);
+      border-radius: 18px;
+      background: rgba(8, 22, 48, 0.76);
+      padding: 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      box-shadow: inset 0 0 40px rgba(99, 162, 255, 0.08);
+    }
+
+    .icon {
+      width: 86px;
+      height: 86px;
+      border-radius: 24px;
+      border: 2px solid #59c8ff;
+      background: radial-gradient(circle at 35% 25%, rgba(114, 255, 175, 0.34), rgba(46, 114, 255, 0.18));
+      box-shadow: 0 0 24px rgba(89, 200, 255, 0.28);
+    }
+
+    .reflection-card b {
+      font-size: 38px;
+      color: #72ffaf;
+    }
+
+    .reflection-card p {
+      font-size: 28px;
+      line-height: 1.28;
+      color: #d4e7ff;
+    }
+
+    .green { color: #72ffaf; }
+    .red { color: #ff8b95; }
+    .gold { color: #ffd782; }
+
+    .subtitle-safe {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 132px;
+      z-index: 9;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(3, 8, 18, 0), rgba(3, 8, 18, 0.68));
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="lego-assembly-arena-270" data-start="0" data-width="1920" data-height="1080" data-duration="270" data-fps="30">
+    <div class="grid"></div>
+
+    <section id="hook" class="scene clip" data-track-index="0" data-start="0" data-duration="15">
+      <div class="stage"><div class="blank-demo"></div></div>
+    </section>
+
+    <section id="title" class="scene clip" data-track-index="0" data-start="15" data-duration="5">
+      <div class="title-card">
+        <div class="eyebrow green">CS183 Codebase Comparison</div>
+        <div class="title-main">LEGO Assembly Arena</div>
+        <div class="title-sub">Computational LEGO Technic Design</div>
+      </div>
+    </section>
+
+    <section id="overview-pipeline" class="scene clip" data-track-index="0" data-start="20" data-duration="15">
+      <div class="top">
+        <div><div class="eyebrow">Project Overview</div><div class="headline small">From voxel model to assembly playback</div></div>
+        <div class="side-note">Input, planning, and output in one visual flow.</div>
+      </div>
+      <div class="stage"><div class="manim-hole"></div></div>
+    </section>
+
+    <section id="overview-architecture" class="scene clip" data-track-index="0" data-start="35" data-duration="15">
+      <div class="top">
+        <div><div class="eyebrow">Project Overview</div><div class="headline small">Three layers keep the system explainable</div></div>
+        <div class="side-note">Parser, algorithm engine, and UI renderer.</div>
+      </div>
+      <div class="stage"><div class="manim-hole"></div></div>
+    </section>
+
+    <section id="overview-demo" class="scene clip" data-track-index="0" data-start="50" data-duration="15">
+      <div class="top">
+        <div><div class="eyebrow">Project Overview</div><div class="headline small">The output is step-by-step assembly playback</div></div>
+        <div class="side-note"></div>
+      </div>
+      <div class="stage"><div class="blank-demo"></div></div>
+    </section>
+
+    <section id="core-bridge" class="scene clip" data-track-index="0" data-start="65" data-duration="1">
+      <div class="title-card">
+        <div class="eyebrow gold">Core Algorithms</div>
+        <div class="headline big">How the planner decides</div>
+      </div>
+    </section>
+
+    <section id="greedy" class="scene clip" data-track-index="0" data-start="66" data-duration="17">
+      <div class="top">
+        <div><div class="eyebrow">Core Algorithm 1</div><div class="headline small">Greedy packing scans candidate bricks</div></div>
+        <div class="side-note">Try sizes and positions, then place the strongest candidate.</div>
+      </div>
+      <div class="stage"><div class="manim-hole"></div></div>
+    </section>
+
+    <section id="scoring" class="scene clip" data-track-index="0" data-start="83" data-duration="18">
+      <div class="top">
+        <div><div class="eyebrow">Core Algorithm 2</div><div class="headline small">The scoring function ranks placements</div></div>
+        <div class="side-note">Area, support, lock, and interlock become one score.</div>
+      </div>
+      <div class="stage"><div class="manim-hole"></div></div>
+    </section>
+
+    <section id="v1-jitter" class="scene clip" data-track-index="0" data-start="102" data-duration="26">
+      <div class="top">
+        <div><div class="eyebrow red">Version 1 Problem</div><div class="headline small">Blocked bricks keep retrying and vibrating</div></div>
+        <div class="side-note"></div>
+      </div>
+      <div class="stage"><div class="blank-demo"></div></div>
+    </section>
+
+    <section id="v1-tilted" class="scene clip" data-track-index="0" data-start="128" data-duration="25">
+      <div class="top">
+        <div><div class="eyebrow red">Version 1 Problem</div><div class="headline small">Unstable orientation hurts readability</div></div>
+        <div class="side-note"></div>
+      </div>
+      <div class="stage"><div class="blank-demo"></div></div>
+    </section>
+
+    <section id="v2-queue" class="scene clip" data-track-index="0" data-start="154" data-duration="26">
+      <div class="top">
+        <div><div class="eyebrow green">Version 2 Improvement</div><div class="headline small">Blocked bricks wait in queue</div></div>
+        <div class="side-note"></div>
+      </div>
+      <div class="stage"><div class="blank-demo"></div></div>
+    </section>
+
+    <section id="v2-orientation" class="scene clip" data-track-index="0" data-start="180" data-duration="25">
+      <div class="top">
+        <div><div class="eyebrow green">Version 2 Improvement</div><div class="headline small">Disassembled bricks stay neat and flat</div></div>
+        <div class="side-note"></div>
+      </div>
+      <div class="stage"><div class="blank-demo"></div></div>
+    </section>
+
+    <section id="metrics" class="scene clip" data-track-index="0" data-start="206" data-duration="33">
+      <div class="top">
+        <div><div class="eyebrow gold">Comparison With Metrics</div><div class="headline small">Same model, same environment, better results</div></div>
+        <div class="side-note">Timing and jitter improvements become visible.</div>
+      </div>
+      <div class="stage"><div class="manim-hole"></div></div>
+    </section>
+
+    <section id="reflection" class="scene clip" data-track-index="0" data-start="240" data-duration="30">
+      <div class="top">
+        <div><div class="eyebrow">Results & Reflection</div><div class="headline small">Stable, explainable, and easier to teach</div></div>
+        <div class="side-note">One trade-off: more state logic.</div>
+      </div>
+      <div class="stage">
+        <div class="reflection-grid">
+          <div class="reflection-card"><div class="icon"></div><b>Improved</b><p>Stable playback and cleaner rebuild behavior.</p></div>
+          <div class="reflection-card"><div class="icon"></div><b>Trade-off</b><p>Queue scheduling adds more implementation complexity.</p></div>
+          <div class="reflection-card"><div class="icon"></div><b>Next</b><p>More models, broader benchmarks, and stronger segmentation.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="subtitle-safe"></div>
+  </div>
+</body>
+</html>
